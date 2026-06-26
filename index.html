@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rey Alvarado — RPA Automation Architect</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0F1923;
+    --surface: #162030;
+    --surface2: #1E2D3E;
+    --cyan: #00D4FF;
+    --cyan-dim: rgba(0, 212, 255, 0.12);
+    --cyan-mid: rgba(0, 212, 255, 0.35);
+    --white: #E8EDF2;
+    --muted: #7A8FA6;
+    --border: rgba(0, 212, 255, 0.15);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.2rem 2.5rem;
+    background: rgba(15, 25, 35, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem; font-weight: 600;
+    color: var(--cyan); letter-spacing: 0.05em;
+  }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    font-size: 0.8rem; font-weight: 500; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--muted);
+    text-decoration: none; transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--cyan); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 7rem 2.5rem 4rem;
+    position: relative; overflow: hidden;
+  }
+
+  #flow-canvas {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0.5;
+  }
+
+  .hero-inner { position: relative; z-index: 2; max-width: 700px; }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem; font-weight: 600;
+    color: var(--cyan); letter-spacing: 0.14em;
+    text-transform: uppercase; margin-bottom: 1.2rem;
+    display: flex; align-items: center; gap: 0.6rem;
+  }
+  .eyebrow::before {
+    content: ''; display: inline-block;
+    width: 28px; height: 1px; background: var(--cyan);
+  }
+
+  h1 {
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    font-weight: 600; line-height: 1.15;
+    letter-spacing: -0.02em; margin-bottom: 1.5rem;
+  }
+  h1 span { color: var(--cyan); }
+
+  .hero-desc {
+    font-size: 1.05rem; font-weight: 300;
+    color: var(--muted); max-width: 520px;
+    margin-bottom: 2.5rem; line-height: 1.75;
+  }
+
+  .hero-cta {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+  }
+  .btn-primary {
+    padding: 0.8rem 1.8rem;
+    background: var(--cyan); color: var(--bg);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    text-decoration: none; border: none; cursor: pointer;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .btn-primary:hover { opacity: 0.85; transform: translateY(-1px); }
+
+  .btn-ghost {
+    padding: 0.8rem 1.8rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--white);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    text-decoration: none; cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-ghost:hover { border-color: var(--cyan); color: var(--cyan); }
+
+  /* STATS */
+  .stats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1px; background: var(--border);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .stat {
+    padding: 2.5rem 2rem;
+    background: var(--bg);
+    display: flex; flex-direction: column; gap: 0.3rem;
+  }
+  .stat-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 2.4rem; font-weight: 700;
+    color: var(--cyan); line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.78rem; font-weight: 500;
+    color: var(--muted); letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* SECTION */
+  section { padding: 5rem 2.5rem; max-width: 1100px; margin: 0 auto; }
+
+  .section-header { margin-bottom: 3rem; }
+  .section-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem; font-weight: 600;
+    color: var(--cyan); letter-spacing: 0.14em;
+    text-transform: uppercase; margin-bottom: 0.8rem;
+  }
+  h2 {
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-weight: 600; letter-spacing: -0.02em;
+  }
+
+  /* STACK */
+  .stack-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 1rem;
+  }
+  .stack-item {
+    padding: 1.2rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    align-items: center; gap: 0.5rem;
+    text-align: center;
+    transition: border-color 0.2s;
+  }
+  .stack-item:hover { border-color: var(--cyan); }
+  .stack-icon { font-size: 1.6rem; }
+  .stack-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem; font-weight: 600;
+    color: var(--muted); letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* CASE STUDIES */
+  .cases { display: flex; flex-direction: column; gap: 1.5rem; }
+
+  .case-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    transition: border-color 0.25s;
+  }
+  .case-card:hover { border-color: var(--cyan-mid); }
+
+  .case-header {
+    display: flex; align-items: flex-start;
+    justify-content: space-between; gap: 1rem;
+    padding: 1.8rem 2rem; cursor: pointer;
+    user-select: none;
+  }
+
+  .case-meta { display: flex; flex-direction: column; gap: 0.5rem; }
+
+  .case-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem; font-weight: 700;
+    color: var(--cyan); letter-spacing: 0.1em;
+  }
+
+  .case-title {
+    font-size: 1.05rem; font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .case-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.3rem; }
+  .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem; font-weight: 600;
+    padding: 0.2rem 0.55rem;
+    background: var(--cyan-dim);
+    color: var(--cyan); letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .case-toggle {
+    font-size: 1.2rem; color: var(--muted);
+    transition: transform 0.3s, color 0.2s;
+    flex-shrink: 0; margin-top: 0.2rem;
+  }
+  .case-card.open .case-toggle { transform: rotate(45deg); color: var(--cyan); }
+
+  .case-body {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .case-card.open .case-body { max-height: 1000px; }
+
+  .case-content {
+    padding: 0 2rem 2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .case-summary {
+    font-size: 0.9rem; color: var(--muted);
+    line-height: 1.75; margin: 1.5rem 0 1.8rem;
+  }
+
+  .case-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  .case-block h4 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem; font-weight: 700;
+    color: var(--cyan); letter-spacing: 0.1em;
+    text-transform: uppercase; margin-bottom: 0.8rem;
+  }
+
+  .case-block ul {
+    list-style: none; display: flex; flex-direction: column; gap: 0.45rem;
+  }
+  .case-block ul li {
+    font-size: 0.85rem; color: var(--white);
+    padding-left: 1rem; position: relative; line-height: 1.5;
+  }
+  .case-block ul li::before {
+    content: '→'; position: absolute; left: 0;
+    color: var(--cyan); font-size: 0.75rem;
+  }
+
+  .flow-steps {
+    display: flex; flex-direction: column; gap: 0;
+    margin-top: 1.8rem;
+  }
+  .flow-step {
+    display: flex; align-items: flex-start; gap: 1rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid rgba(0,212,255,0.07);
+  }
+  .flow-step:last-child { border-bottom: none; }
+  .step-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem; font-weight: 700;
+    color: var(--cyan); min-width: 28px; padding-top: 0.1rem;
+  }
+  .step-text { font-size: 0.83rem; color: var(--muted); line-height: 1.5; }
+  .step-sys {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem; color: var(--cyan);
+    background: var(--cyan-dim);
+    padding: 0.15rem 0.4rem; margin-left: auto;
+    white-space: nowrap; flex-shrink: 0;
+  }
+
+  /* SERVICES */
+  .services-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+  .service-card {
+    padding: 2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: border-color 0.2s;
+  }
+  .service-card:hover { border-color: var(--cyan-mid); }
+  .service-icon { font-size: 1.8rem; margin-bottom: 1rem; }
+  .service-title {
+    font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem;
+  }
+  .service-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.7; }
+
+  /* CONTACT */
+  .contact-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 3rem; text-align: center;
+  }
+  .contact-wrap h3 {
+    font-size: 1.6rem; font-weight: 600;
+    margin-bottom: 0.8rem;
+  }
+  .contact-wrap p {
+    font-size: 0.95rem; color: var(--muted);
+    margin-bottom: 2rem; max-width: 460px; margin-left: auto; margin-right: auto;
+  }
+  .contact-links { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+
+  /* FOOTER */
+  footer {
+    text-align: center; padding: 2rem;
+    border-top: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem; color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+
+  @media (max-width: 640px) {
+    nav { padding: 1rem 1.2rem; }
+    .nav-links { display: none; }
+    .hero { padding: 6rem 1.2rem 3rem; }
+    section { padding: 3.5rem 1.2rem; }
+    .case-header { padding: 1.4rem 1.2rem; }
+    .case-content { padding: 0 1.2rem 1.5rem; }
+    .case-grid { grid-template-columns: 1fr; }
+    .contact-wrap { padding: 2rem 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">// rey.automation</div>
+  <ul class="nav-links">
+    <li><a href="#cases">Case Studies</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <canvas id="flow-canvas"></canvas>
+  <div class="hero-inner">
+    <div class="eyebrow">RPA Automation Architect · Process Engineer</div>
+    <h1>I turn manual work<br>into <span>automated systems.</span></h1>
+    <p class="hero-desc">
+      Power Automate · n8n · SharePoint · Teams · Claude API.<br>
+      8 years optimizing operations — now building no-code and low-code automations that eliminate repetitive work, connect siloed systems, and let your team focus on what actually matters.
+    </p>
+    <div class="hero-cta">
+      <a href="#cases" class="btn-primary">See My Work</a>
+      <a href="#contact" class="btn-ghost">Let's Talk</a>
+    </div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat">
+    <div class="stat-number">4+</div>
+    <div class="stat-label">Production Flows Deployed</div>
+  </div>
+  <div class="stat">
+    <div class="stat-number">15+</div>
+    <div class="stat-label">Sites Automated</div>
+  </div>
+  <div class="stat">
+    <div class="stat-number">100%</div>
+    <div class="stat-label">Paperless Approvals</div>
+  </div>
+  <div class="stat">
+    <div class="stat-number">8yr</div>
+    <div class="stat-label">Operations & Process Background</div>
+  </div>
+</div>
+
+<!-- STACK -->
+<section>
+  <div class="section-header">
+    <div class="section-tag">// tech_stack</div>
+    <h2>Tools I work with</h2>
+  </div>
+  <div class="stack-grid">
+    <div class="stack-item"><div class="stack-icon">⚡</div><div class="stack-name">Power Automate</div></div>
+    <div class="stack-item"><div class="stack-icon">🔗</div><div class="stack-name">n8n</div></div>
+    <div class="stack-item"><div class="stack-icon">📋</div><div class="stack-name">SharePoint</div></div>
+    <div class="stack-item"><div class="stack-icon">💬</div><div class="stack-name">MS Teams</div></div>
+    <div class="stack-item"><div class="stack-icon">📝</div><div class="stack-name">MS Forms</div></div>
+    <div class="stack-item"><div class="stack-icon">📊</div><div class="stack-name">Excel Online</div></div>
+    <div class="stack-item"><div class="stack-icon">☁️</div><div class="stack-name">OneDrive</div></div>
+    <div class="stack-item"><div class="stack-icon">🤖</div><div class="stack-name">Claude API</div></div>
+  </div>
+</section>
+
+<!-- CASE STUDIES -->
+<section id="cases" style="max-width:1100px">
+  <div class="section-header">
+    <div class="section-tag">// case_studies</div>
+    <h2>Automations built & deployed</h2>
+  </div>
+  <div class="cases">
+
+    <!-- CASE 1 -->
+    <div class="case-card" onclick="toggleCase(this)">
+      <div class="case-header">
+        <div class="case-meta">
+          <div class="case-number">CASE_01</div>
+          <div class="case-title">Multi-Site Incident Reporting — QR-Triggered Capture & Routing</div>
+          <div class="case-tags">
+            <span class="tag">Forms</span>
+            <span class="tag">SharePoint</span>
+            <span class="tag">Teams</span>
+            <span class="tag">Outlook</span>
+            <span class="tag">Power Automate</span>
+          </div>
+        </div>
+        <div class="case-toggle">+</div>
+      </div>
+      <div class="case-body">
+        <div class="case-content">
+          <p class="case-summary">
+            A multi-site organization needed a way to capture operational incidents and suggestions across 15+ locations — without email chains, phone calls, or paper forms. I deployed QR codes at each site linking to a smart form. The moment someone submits, Power Automate identifies the location, routes the report to the right supervisor, stores it in SharePoint, and posts a real-time card in Teams. Any incident type gets categorized and routed independently. Zero manual triage. Zero lost reports.
+          </p>
+          <div class="case-grid">
+            <div class="case-block">
+              <h4>Problem solved</h4>
+              <ul>
+                <li>Reports were lost, delayed, or never reached the right person</li>
+                <li>No centralized tracking across multiple sites</li>
+                <li>Manual supervisor routing was inconsistent</li>
+                <li>No audit trail for compliance or follow-up</li>
+              </ul>
+            </div>
+            <div class="case-block">
+              <h4>Outcomes delivered</h4>
+              <ul>
+                <li>Instant routing to correct supervisor by location</li>
+                <li>100% of submissions captured in SharePoint</li>
+                <li>Real-time Teams adaptive cards for visibility</li>
+                <li>Incident categories routed through independent logic paths</li>
+              </ul>
+            </div>
+          </div>
+          <div class="flow-steps">
+            <div class="flow-step"><div class="step-num">01</div><div class="step-text">User scans QR → submits form</div><div class="step-sys">Forms</div></div>
+            <div class="flow-step"><div class="step-num">02</div><div class="step-text">Flow identifies location & incident type</div><div class="step-sys">Power Automate</div></div>
+            <div class="flow-step"><div class="step-num">03</div><div class="step-text">Composes recipient list by location rules</div><div class="step-sys">Logic</div></div>
+            <div class="flow-step"><div class="step-num">04</div><div class="step-text">Sends email to relevant supervisor group</div><div class="step-sys">Outlook</div></div>
+            <div class="flow-step"><div class="step-num">05</div><div class="step-text">Stores full record in SharePoint list</div><div class="step-sys">SharePoint</div></div>
+            <div class="flow-step"><div class="step-num">06</div><div class="step-text">Posts adaptive card to Teams channel</div><div class="step-sys">Teams</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CASE 2 -->
+    <div class="case-card" onclick="toggleCase(this)">
+      <div class="case-header">
+        <div class="case-meta">
+          <div class="case-number">CASE_02</div>
+          <div class="case-title">Asset Movement Authorization — Mobile Approval & Auto-Generated Voucher</div>
+          <div class="case-tags">
+            <span class="tag">Forms</span>
+            <span class="tag">Approvals</span>
+            <span class="tag">OneDrive</span>
+            <span class="tag">PDF Gen</span>
+            <span class="tag">SharePoint</span>
+          </div>
+        </div>
+        <div class="case-toggle">+</div>
+      </div>
+      <div class="case-body">
+        <div class="case-content">
+          <p class="case-summary">
+            An operations team needed to handle asset replacement requests after business hours — with no paper, no phone calls, and a verifiable record at the gate. I built a flow where a field operator submits a change request from their phone. The system identifies the responsible supervisor by site, generates a PDF voucher automatically, and sends an approval request to Teams. The supervisor approves from mobile in under two minutes. Once approved, the operator receives the signed voucher by email and the full record is logged in SharePoint.
+          </p>
+          <div class="case-grid">
+            <div class="case-block">
+              <h4>Problem solved</h4>
+              <ul>
+                <li>After-hours asset changes had no formal process</li>
+                <li>No verifiable document for on-site verification</li>
+                <li>No audit trail for compliance or disputes</li>
+                <li>Supervisors unreachable outside office hours</li>
+              </ul>
+            </div>
+            <div class="case-block">
+              <h4>Outcomes delivered</h4>
+              <ul>
+                <li>Fully digital end-to-end process — zero paper</li>
+                <li>Supervisor approves from mobile in under 2 minutes</li>
+                <li>Auto-generated PDF voucher for on-site verification</li>
+                <li>Full audit log in SharePoint with timestamped status</li>
+              </ul>
+            </div>
+          </div>
+          <div class="flow-steps">
+            <div class="flow-step"><div class="step-num">01</div><div class="step-text">Driver submits equipment change via form</div><div class="step-sys">Forms</div></div>
+            <div class="flow-step"><div class="step-num">02</div><div class="step-text">Flow assigns supervisor by yard location</div><div class="step-sys">Power Automate</div></div>
+            <div class="flow-step"><div class="step-num">03</div><div class="step-text">Creates record + generates PDF voucher</div><div class="step-sys">OneDrive</div></div>
+            <div class="flow-step"><div class="step-num">04</div><div class="step-text">Sends approval request to supervisor</div><div class="step-sys">Approvals</div></div>
+            <div class="flow-step"><div class="step-num">05</div><div class="step-text">Supervisor approves/rejects from mobile</div><div class="step-sys">Teams</div></div>
+            <div class="flow-step"><div class="step-num">06</div><div class="step-text">Result emailed with PDF + SharePoint updated</div><div class="step-sys">Outlook + SP</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CASE 3 -->
+    <div class="case-card" onclick="toggleCase(this)">
+      <div class="case-header">
+        <div class="case-meta">
+          <div class="case-number">CASE_03</div>
+          <div class="case-title">Action Register Sync — Excel-to-SharePoint Live Mirror</div>
+          <div class="case-tags">
+            <span class="tag">Excel Online</span>
+            <span class="tag">SharePoint</span>
+            <span class="tag">Outlook</span>
+          </div>
+        </div>
+        <div class="case-toggle">+</div>
+      </div>
+      <div class="case-body">
+        <div class="case-content">
+          <p class="case-summary">
+            A team was managing their action register in Excel — updated manually, never fully synced, prone to duplicates and outdated entries. I built a flow that detects every change to the file in SharePoint and automatically mirrors it to a SharePoint list. New records are created; existing ones are updated. If an assigned responsible party doesn't exist in the system, the flow alerts immediately. The Excel stays as the user's interface — SharePoint becomes the live source of truth.
+          </p>
+          <div class="case-grid">
+            <div class="case-block">
+              <h4>Problem solved</h4>
+              <ul>
+                <li>Excel siloed on individual desktops — no shared visibility</li>
+                <li>Duplicate and outdated records across systems</li>
+                <li>No clear ownership of action items</li>
+                <li>Hours lost to manual copy-paste between platforms</li>
+              </ul>
+            </div>
+            <div class="case-block">
+              <h4>Outcomes delivered</h4>
+              <ul>
+                <li>Real-time SharePoint mirror updated on every file change</li>
+                <li>Smart upsert logic: creates new, updates existing</li>
+                <li>Instant alert when a responsible user is not found</li>
+                <li>Zero manual data entry between Excel and SharePoint</li>
+              </ul>
+            </div>
+          </div>
+          <div class="flow-steps">
+            <div class="flow-step"><div class="step-num">01</div><div class="step-text">Trigger: file created/modified in SharePoint</div><div class="step-sys">SharePoint</div></div>
+            <div class="flow-step"><div class="step-num">02</div><div class="step-text">Validates it's the target register file</div><div class="step-sys">Power Automate</div></div>
+            <div class="flow-step"><div class="step-num">03</div><div class="step-text">Reads and filters non-empty table rows</div><div class="step-sys">Excel Online</div></div>
+            <div class="flow-step"><div class="step-num">04</div><div class="step-text">Checks if each record exists in SharePoint</div><div class="step-sys">SharePoint</div></div>
+            <div class="flow-step"><div class="step-num">05</div><div class="step-text">Updates existing or creates new record</div><div class="step-sys">SharePoint</div></div>
+            <div class="flow-step"><div class="step-num">06</div><div class="step-text">Sends alert if responsible user not found</div><div class="step-sys">Outlook</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CASE 4 -->
+    <div class="case-card" onclick="toggleCase(this)">
+      <div class="case-header">
+        <div class="case-meta">
+          <div class="case-number">CASE_04</div>
+          <div class="case-title">Deadline Escalation Engine — Tiered Reminders with Supervisor Visibility</div>
+          <div class="case-tags">
+            <span class="tag">Recurrence</span>
+            <span class="tag">SharePoint</span>
+            <span class="tag">Outlook</span>
+            <span class="tag">Escalation Logic</span>
+          </div>
+        </div>
+        <div class="case-toggle">+</div>
+      </div>
+      <div class="case-body">
+        <div class="case-content">
+          <p class="case-summary">
+            Action items with hard deadlines were expiring unnoticed — nobody had a system to track them daily. I built a recurrence-based flow that runs every morning, scans all open items in SharePoint, calculates days remaining, and decides whether a reminder is due. The escalation logic is tiered: alerts go out at 20, 15, 10, and 5 days before the deadline, then every single day once overdue. Each email goes to the responsible owner and CC's their supervisor automatically. Actions get closed on time.
+          </p>
+          <div class="case-grid">
+            <div class="case-block">
+              <h4>Problem solved</h4>
+              <ul>
+                <li>Deadlines expiring without anyone noticing</li>
+                <li>No escalation path as due dates approached</li>
+                <li>Supervisors unaware of team's overdue items</li>
+                <li>Manual tracking in spreadsheets — always outdated</li>
+              </ul>
+            </div>
+            <div class="case-block">
+              <h4>Outcomes delivered</h4>
+              <ul>
+                <li>Daily automated scan of every open action item</li>
+                <li>Tiered reminders: 20 → 15 → 10 → 5 → daily overdue</li>
+                <li>Supervisor CC'd automatically on every alert</li>
+                <li>Days-remaining field in SharePoint updated every morning</li>
+              </ul>
+            </div>
+          </div>
+          <div class="flow-steps">
+            <div class="flow-step"><div class="step-num">01</div><div class="step-text">Triggers daily at 8:00 AM local time</div><div class="step-sys">Recurrence</div></div>
+            <div class="flow-step"><div class="step-num">02</div><div class="step-text">Queries SharePoint for all open action records</div><div class="step-sys">SharePoint</div></div>
+            <div class="flow-step"><div class="step-num">03</div><div class="step-text">Calculates days remaining to each deadline</div><div class="step-sys">Power Automate</div></div>
+            <div class="flow-step"><div class="step-num">04</div><div class="step-text">Updates days-remaining field in SharePoint</div><div class="step-sys">SharePoint</div></div>
+            <div class="flow-step"><div class="step-num">05</div><div class="step-text">Evaluates tiered reminder threshold</div><div class="step-sys">Logic</div></div>
+            <div class="flow-step"><div class="step-num">06</div><div class="step-text">Sends email to owner + CC supervisor</div><div class="step-sys">Outlook</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-header">
+    <div class="section-tag">// what_i_build</div>
+    <h2>What I can build for your team</h2>
+  </div>
+  <div class="services-grid">
+    <div class="service-card">
+      <div class="service-icon">🔄</div>
+      <div class="service-title">Process Automation (RPA)</div>
+      <div class="service-desc">End-to-end workflow automation using Power Automate and n8n — from form submission to approval to record storage, with zero manual steps in between.</div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">📬</div>
+      <div class="service-title">Intelligent Notifications</div>
+      <div class="service-desc">Smart reminder and escalation systems that know when to alert, who to alert, and how urgently — based on your actual business rules.</div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🗄️</div>
+      <div class="service-title">Data Integration & Sync</div>
+      <div class="service-desc">Connect Excel, SharePoint, external systems, and APIs into a single source of truth. No more copy-pasting between platforms.</div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">📄</div>
+      <div class="service-title">Document Generation</div>
+      <div class="service-desc">Auto-generate PDFs, reports, and vouchers from live data. Triggered by approvals, form submissions, or scheduled runs.</div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">✅</div>
+      <div class="service-title">Approval Workflows</div>
+      <div class="service-desc">Multi-step approval chains with mobile-friendly interfaces in Teams or email — with full audit trails and status tracking in SharePoint.</div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🤖</div>
+      <div class="service-title">AI-Powered Agents</div>
+      <div class="service-desc">Chatbots and agents that answer operational questions, generate reports, or trigger workflows — built with Claude API on top of your existing data.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-wrap">
+    <h3>Ready to automate something?</h3>
+    <p>Tell me what your team is doing manually right now. If it's repetitive and rule-based, I can probably eliminate it.</p>
+    <div class="contact-links">
+      <a href="mailto:reyalejo94@gmail.com" class="btn-primary">Send a Message</a>
+      <a href="https://www.linkedin.com/in/rey-alvarado/" class="btn-ghost" target="_blank">View LinkedIn</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  © 2026 Rey Alvarado &nbsp;·&nbsp; RPA Automation Architect &nbsp;·&nbsp; Power Automate · n8n · SharePoint
+</footer>
+
+<script>
+function toggleCase(card) {
+  const wasOpen = card.classList.contains('open');
+  document.querySelectorAll('.case-card.open').forEach(c => c.classList.remove('open'));
+  if (!wasOpen) card.classList.add('open');
+}
+
+// Animated flow canvas
+const canvas = document.getElementById('flow-canvas');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  canvas.width = canvas.offsetWidth;
+  canvas.height = canvas.offsetHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const nodes = [];
+const edges = [];
+const NODE_COUNT = 22;
+
+function initNodes() {
+  nodes.length = 0; edges.length = 0;
+  for (let i = 0; i < NODE_COUNT; i++) {
+    nodes.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      vx: (Math.random() - 0.5) * 0.35,
+      vy: (Math.random() - 0.5) * 0.35,
+      r: Math.random() * 2.5 + 1.5,
+      pulse: Math.random() * Math.PI * 2
+    });
+  }
+}
+initNodes();
+
+let packet = null;
+let packetTimer = 0;
+
+function spawnPacket() {
+  if (nodes.length < 2) return;
+  const a = Math.floor(Math.random() * nodes.length);
+  let b = Math.floor(Math.random() * nodes.length);
+  while (b === a) b = Math.floor(Math.random() * nodes.length);
+  packet = { from: a, to: b, t: 0 };
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const cyan = '0, 212, 255';
+
+  // edges
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      const dx = nodes[j].x - nodes[i].x;
+      const dy = nodes[j].y - nodes[i].y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 180) {
+        const alpha = (1 - dist / 180) * 0.18;
+        ctx.beginPath();
+        ctx.strokeStyle = `rgba(${cyan}, ${alpha})`;
+        ctx.lineWidth = 0.8;
+        ctx.moveTo(nodes[i].x, nodes[i].y);
+        ctx.lineTo(nodes[j].x, nodes[j].y);
+        ctx.stroke();
+      }
+    }
+  }
+
+  // packet
+  if (packet) {
+    const a = nodes[packet.from]; const b = nodes[packet.to];
+    const px = a.x + (b.x - a.x) * packet.t;
+    const py = a.y + (b.y - a.y) * packet.t;
+    ctx.beginPath();
+    ctx.arc(px, py, 3, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${cyan}, 0.9)`;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(px, py, 7, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${cyan}, 0.15)`;
+    ctx.fill();
+    packet.t += 0.008;
+    if (packet.t >= 1) packet = null;
+  }
+
+  // nodes
+  nodes.forEach((n, i) => {
+    n.pulse += 0.025;
+    const glow = 0.5 + 0.5 * Math.sin(n.pulse);
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, n.r * (1 + 0.3 * glow), 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${cyan}, ${0.4 + 0.4 * glow})`;
+    ctx.fill();
+
+    n.x += n.vx; n.y += n.vy;
+    if (n.x < 0 || n.x > canvas.width) n.vx *= -1;
+    if (n.y < 0 || n.y > canvas.height) n.vy *= -1;
+  });
+
+  packetTimer++;
+  if (packetTimer > 90 && !packet) { spawnPacket(); packetTimer = 0; }
+
+  requestAnimationFrame(draw);
+}
+draw();
+window.addEventListener('resize', () => { resize(); initNodes(); });
+</script>
+</body>
+</html>
